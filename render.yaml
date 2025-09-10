@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: cozyhaven-stay
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: ""
+    startCommand: ""
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION
+        value: 604800000
+      - key: ALLOWED_ORIGINS
+        value: https://your-frontend-domain.com
+    autoDeploy: true
+
+  - type: pserv
+    name: cozyhaven-mysql
+    env: docker
+    dockerfilePath: |
+      FROM mysql:8.0
+      ENV MYSQL_ROOT_PASSWORD=root
+      ENV MYSQL_DATABASE=cozyhavenstaydb
+      ENV MYSQL_USER=cozyhaven
+      ENV MYSQL_PASSWORD=cozyhaven123
+    plan: free
+    region: oregon
+    envVars:
+      - key: MYSQL_ROOT_PASSWORD
+        value: root
+      - key: MYSQL_DATABASE
+        value: cozyhavenstaydb
+      - key: MYSQL_USER
+        value: cozyhaven
+      - key: MYSQL_PASSWORD
+        value: cozyhaven123

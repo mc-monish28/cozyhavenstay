@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: cozyhaven-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: cozyhavenstaydb
+      MYSQL_USER: cozyhaven
+      MYSQL_PASSWORD: cozyhaven123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - cozyhaven-network
+
+  # Spring Boot Application
+  app:
+    build: .
+    container_name: cozyhaven-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cozyhavenstaydb
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      JWT_SECRET: s9/b4SC672LpscP8u8lsNsyRC5DiVXowXnS8PRp1cB0=
+      JWT_EXPIRATION: 604800000
+    depends_on:
+      - mysql
+    networks:
+      - cozyhaven-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  mysql_data:
+
+networks:
+  cozyhaven-network:
+    driver: bridge
